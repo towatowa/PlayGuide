@@ -24,7 +24,16 @@ using namespace Microsoft::UI::Xaml;
 namespace winrt::PlayGuide::implementation
 {
 	MainWindow::MainWindow(const hstring& url)
-	{	
+	{
+		this->InitializeComponent();
+		if (_contentLoaded)
+		{
+			OutputDebugStringW(L"【验证结果】：InitializeComponent 已调用 (_contentLoaded = true)\n");
+		}
+		else
+		{
+			OutputDebugStringW(L"【验证结果】：InitializeComponent 未调用 (_contentLoaded = false)\n");
+		}
 		if (!url.empty())
 		{
 			m_url = url;

@@ -35,6 +35,7 @@ namespace winrt::PlayGuide::implementation
 {
 	ControlWindow::ControlWindow()
 	{
+		this->InitializeComponent();
 		auto weak_this = get_weak();
 		auto dispatcherQueue = Microsoft::UI::Dispatching::DispatcherQueue::GetForCurrentThread();
 		m_hoverTimer = dispatcherQueue.CreateTimer();

@@ -18,6 +18,7 @@ namespace winrt::PlayGuide::implementation
     {
         AboutWindow()
         {
+            this->InitializeComponent();
             this->AppWindow().Resize({ 840, 700 });
 
             this->ExtendsContentIntoTitleBar(true);

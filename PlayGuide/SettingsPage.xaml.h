@@ -18,6 +18,7 @@ namespace winrt::PlayGuide::implementation
                 HotkeyList().ItemsSource(m_viewModel.Hotkeys());
             });
             */
+            this->InitializeComponent();
             auto weak_this = this->get_weak();
             this->Loaded([weak_this](auto&&, auto&&) {
                 if (auto self = weak_this.get()) 

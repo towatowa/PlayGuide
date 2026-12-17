@@ -28,9 +28,11 @@ namespace winrt::PlayGuide::implementation
 
 	WebViewPage::WebViewPage()
 	{
+		this->InitializeComponent();
 	}
 	WebViewPage::WebViewPage(hstring url, int idx)
 	{
+		this->InitializeComponent();
 		m_url = url;
 		id = idx;
 		auto weak_this = this->get_weak();
