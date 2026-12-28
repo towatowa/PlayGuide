@@ -144,6 +144,9 @@ namespace winrt::PlayGuide::implementation
                 grid.Children().GetAt(2).as<FontIcon>()
             };
         }
+
+		Event<> configChangedEvent;
+        
     private:
         // 拖拽状态
         bool        m_isDragging{ false };

@@ -92,31 +92,25 @@ namespace winrt::PlayGuide::implementation
 
 		mainWindow->SetSystemTrayShowWindowRevoker(TrayIconService::Get().ShowMainWindowEvent);
 		controlWindow->SetSystemTrayShowWindowRevoker(TrayIconService::Get().ShowControlWindowEvent);
-
+		
 		// 注册结束程序事件
 		processExitEventRevoker = g_processExitEvent(auto_revoke, [weak_this]()
 			{
 				if (auto self = weak_this.get()) {
-					auto controlWindow = self->m_controlWindow.try_as<ControlWindow>();
-					auto mainWindow = self->m_mainWindow.try_as<MainWindow>();
-					mainWindow->SaveWindowStateData();
-					controlWindow->SaveWindowStateData();
-					TrayIconService::Get().Cleanup();
-
-					self->m_controlWindow.Close();
-					self->m_mainWindow.Close();
-					// 回调函数变成无资格协程，切到后台或等待当前调用栈销毁后再执行退出
-					//PipeService::Get().Stop();
-
-					//co_await winrt::resume_after(std::chrono::milliseconds(200));
-					//co_await winrt::resume_after(std::chrono::milliseconds(100));
-					//self->Exit();
 					PipeService::Get().Stop();
-					::PostQuitMessage(0);
-					//co_return;
+					TrayIconService::Get().Cleanup();
+					self->ConfigChanged();
+					self->Exit();
 				}
 			});
-		
+
+		// 注册配置文件变更事件
+		configChangedEventRevoker = controlWindow->configChangedEvent(auto_revoke, [weak_this]() {
+			if (auto self = weak_this.get()) {
+				self->ConfigChanged();
+			}
+		});
+
 		//主题服务
 		ThemeService::RegisterWindow(m_controlWindow);
 		ThemeService::RegisterWindow(m_mainWindow);
@@ -125,5 +119,21 @@ namespace winrt::PlayGuide::implementation
 		
 		mainWindow->MainInitialize(GetHwnd(m_mainWindow));
 		controlWindow->InitializeControl(GetHwnd(m_controlWindow));
+	}
+
+	void App::ConfigChanged()
+	{
+		if (auto self = this->get_weak().get()) {
+			if (self->m_mainWindow)
+			{
+				auto mainWindow = self->m_mainWindow.try_as<MainWindow>();
+				mainWindow->SaveWindowStateData();
+			}
+			if (self->m_controlWindow)
+			{
+				auto controlWindow = self->m_controlWindow.try_as<ControlWindow>();
+				controlWindow->SaveWindowStateData();
+			}
+		}
 	}
 }

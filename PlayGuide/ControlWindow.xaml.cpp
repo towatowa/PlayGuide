@@ -162,6 +162,9 @@ namespace winrt::PlayGuide::implementation
 							else {
 								self->tabSeletedChangedEvent.Invoke(TabInfo{ 65535, L"", L"" });
 							}
+							
+							winrt::resume_background();
+							self->configChangedEvent.Invoke();
 					});
 				
 				self->UrlBox().QuerySubmitted([self](Microsoft::UI::Xaml::Controls::AutoSuggestBox const& sender,
@@ -197,8 +200,6 @@ namespace winrt::PlayGuide::implementation
 							//self->SiteIcon().Symbol(Microsoft::UI::Xaml::Controls::Symbol::Sync);
 							tabView.TabItems().Append(newTab);
 							tabView.SelectedItem(newTab);
-							// 获取输入的文本
-							//self->newUrlRequestEvent.Invoke({ self->m_nextId++, L"", url.c_str() });
 					});
 				self->urlTabView().AddTabButtonClick([self](IInspectable const& sender, auto const&) {
 						auto tabView = self->urlTabView();
@@ -223,8 +224,6 @@ namespace winrt::PlayGuide::implementation
 						// 添加并选中
 						tabView.TabItems().Append(newTab);
 						tabView.SelectedItem(newTab);
-						
-						//self->newUrlRequestEvent.Invoke({ self->m_nextId++, L"", defaultUrl.c_str() });
 					});
 				
 			});
@@ -281,7 +280,8 @@ namespace winrt::PlayGuide::implementation
 				tabView.TabItems().Append(newTab);
 				tabView.SelectedItem(newTab);
 
-				//self->newUrlRequestEvent.Invoke({ self->m_nextId++, L"", info.url });
+				winrt::resume_background();
+				self->configChangedEvent.Invoke();
 			}
 			});
 
@@ -324,6 +324,9 @@ namespace winrt::PlayGuide::implementation
 					auto tag = item.Tag();
 					auto data = tag.as<IPropertySet>();
 					data.Insert(L"url", box_value(info.url));
+
+					winrt::resume_background();
+					self->configChangedEvent.Invoke();
 				}
 			}
 			});
@@ -341,7 +344,7 @@ namespace winrt::PlayGuide::implementation
 			});
 		m_hideTimer = dispatcherQueue.CreateTimer();
 		m_hideTimer.Interval(std::chrono::milliseconds(3000)); // 延迟时间
-		m_hideTimer.IsRepeating(false); // 关键：只执行一次
+		m_hideTimer.IsRepeating(false); // 只执行一次
 		m_hideTimer.Tick([weak_this](auto&&, auto&&)
 		{
 				if (auto self = weak_this.get())
@@ -1070,6 +1073,7 @@ namespace winrt::PlayGuide::implementation
 			PropertySet set;
 			set.Insert(L"idx", box_value(m_nextId++));
 			set.Insert(L"url", box_value(tab.url));
+			set.Insert(L"title", box_value(L""));
 
 			item.Tag(box_value(set));
 

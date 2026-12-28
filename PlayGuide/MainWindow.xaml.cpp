@@ -26,14 +26,6 @@ namespace winrt::PlayGuide::implementation
 	MainWindow::MainWindow(const hstring& url)
 	{
 		this->InitializeComponent();
-		if (_contentLoaded)
-		{
-			OutputDebugStringW(L"【验证结果】：InitializeComponent 已调用 (_contentLoaded = true)\n");
-		}
-		else
-		{
-			OutputDebugStringW(L"【验证结果】：InitializeComponent 未调用 (_contentLoaded = false)\n");
-		}
 		if (!url.empty())
 		{
 			m_url = url;
@@ -139,7 +131,8 @@ namespace winrt::PlayGuide::implementation
 
 				//重载appwindow().closing事件以实现窗口行为控制
 				self->AppWindow().Closing([self](auto&&, auto&& args) {
-					if (AppDataService::Get().SystemTray()) {
+					if (AppDataService::Get().SystemTray())
+					{
 						args.Cancel(true);
 						self->AppWindow().Hide();
 						self->m_curWinState = WindowState::SystemTray;
